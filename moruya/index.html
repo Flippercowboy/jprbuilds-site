@@ -233,8 +233,8 @@ var FLOORS = [
   [10.61,9.45,12.19,10.86,'tile'], [10.61,3.86,12.19,5.40,'tile'],
   [10.61,5.40,12.19,6.75,'tile'], [13.34,3.86,16.03,5.40,'tile'],
   [13.34,5.40,16.03,7.86,'tile'], [14.35,12.46,16.03,15.14,'tile'],
-  [10.61,10.86,14.29,15.14,'carpet'], [12.31,7.92,16.03,10.86,'carpet'],
-  [8.38,0.06,12.19,3.80,'carpet'],  [12.31,0.06,16.03,3.80,'carpet'],
+  [10.61,10.86,14.29,15.14,'carpet'], [12.31,7.92,16.03,10.86,'carpetC'],   // bedroom 2: dark carpet
+  [8.38,0.06,12.19,3.80,'carpet'],  [12.31,0.06,16.03,3.80,'carpetC'],     // bedroom 4: dark carpet
   [14.35,10.86,16.03,12.46,'carpet'],[5.81,9.45,9.14,13.17,'carpet'],
   [0.06,7.92,5.75,13.23,'concrete']
 ];
@@ -408,6 +408,48 @@ function paintCanvas(col){
   return c;
 }
 
+// even stripes, for bedding and the striped cushion
+function stripeCanvas(a,b,n){
+  var c = cvs(256,256), x = c.getContext('2d'), w = 256/n;
+  x.fillStyle = a; x.fillRect(0,0,256,256);
+  x.fillStyle = b;
+  for(var i=0;i<n;i++) x.fillRect(i*w, 0, w/2, 256);
+  return c;
+}
+// bedroom 2 doona: koalas among leaves on mint (owner's photo)
+function koalaCanvas(){
+  var c = cvs(512,512), x = c.getContext('2d');
+  x.fillStyle = '#c8eee2'; x.fillRect(0,0,512,512);
+  var greens = ['#3fae6a','#79c48a','#2e8b6e','#a6d99a','#1f7a5c'];
+  for(var i=0;i<70;i++){
+    var lx = rnd(0,512), ly = rnd(0,512), lr = rnd(14,34), a = rnd(0,Math.PI);
+    x.save(); x.translate(lx,ly); x.rotate(a);
+    x.fillStyle = greens[i % greens.length];
+    x.beginPath(); x.ellipse(0,0,lr,lr*0.38,0,0,Math.PI*2); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 1.2;
+    x.beginPath(); x.moveTo(-lr,0); x.lineTo(lr,0); x.stroke();
+    x.restore();
+  }
+  function koala(kx,ky,sz,body){
+    x.fillStyle = body;
+    x.beginPath(); x.ellipse(kx, ky+sz*1.1, sz*0.75, sz, 0, 0, Math.PI*2); x.fill();   // body
+    [-1,1].forEach(function(s){                                                         // ears
+      x.fillStyle = body; x.beginPath(); x.arc(kx+s*sz*0.8, ky-sz*0.55, sz*0.42, 0, Math.PI*2); x.fill();
+      x.fillStyle = '#f3dde3'; x.beginPath(); x.arc(kx+s*sz*0.8, ky-sz*0.55, sz*0.22, 0, Math.PI*2); x.fill();
+    });
+    x.fillStyle = body; x.beginPath(); x.arc(kx, ky, sz*0.8, 0, Math.PI*2); x.fill();   // head
+    x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(kx, ky+sz*1.25, sz*0.4, sz*0.55, 0, 0, Math.PI*2); x.fill();
+    x.fillStyle = '#2b2f45'; x.beginPath(); x.ellipse(kx, ky+sz*0.12, sz*0.2, sz*0.28, 0, 0, Math.PI*2); x.fill();
+    x.beginPath(); x.arc(kx-sz*0.38, ky-sz*0.12, sz*0.08, 0, Math.PI*2); x.arc(kx+sz*0.38, ky-sz*0.12, sz*0.08, 0, Math.PI*2); x.fill();
+    x.fillStyle = '#f2a6b4'; x.beginPath(); x.arc(kx-sz*0.5, ky+sz*0.2, sz*0.1, 0, Math.PI*2); x.arc(kx+sz*0.5, ky+sz*0.2, sz*0.1, 0, Math.PI*2); x.fill();
+  }
+  [[90,80,'#7f93c9'],[330,60,'#f0b9a8'],[220,200,'#7f93c9'],[440,230,'#9aa7c4'],
+   [80,320,'#f0b9a8'],[300,380,'#7f93c9'],[460,440,'#f0b9a8'],[150,460,'#9aa7c4']].forEach(function(k){
+    koala(k[0], k[1], 26, k[2]);
+  });
+  return c;
+}
+
 function std(o){ return new THREE.MeshStandardMaterial(o); }
 
 var M = {
@@ -415,6 +457,20 @@ var M = {
   paintW:   std({color:0xf3f3ee, roughness:.93}),
   blue:     std({map:tex(paintCanvas('#5d87ab'),3,2), roughness:.92}),
   paleBlue: std({map:tex(paintCanvas('#b0c2c4'),3,2), roughness:.92}),  // dining wall, photo 06
+  // kids' rooms, from the owner's photos (Dec 2026)
+  bunkBlue: std({map:tex(paintCanvas('#4d95c0'),3,2), roughness:.92}),  // bedroom 4, all walls
+  pink:     std({map:tex(paintCanvas('#f2cddc'),3,2), roughness:.92}),  // bedroom 2, all walls
+  carpetC:  std({map:tex(carpetCanvas('#5a4d4f'),1,1), roughness:1}),   // dark charcoal-brown carpet in both rooms
+  bunkWhite:std({color:new THREE.Color(0xf4f3ef).convertSRGBToLinear(), roughness:.55}),
+  bunkGroove:std({color:new THREE.Color(0xdedcd5).convertSRGBToLinear(), roughness:.6}),
+  doonaBlue:std({color:new THREE.Color(0x8b9ec3).convertSRGBToLinear(), roughness:.95}),
+  stripeBlue:std({map:tex(stripeCanvas('#ffffff','#9fb0cf',16),1,1), roughness:.95}),
+  stripeGrey:std({map:tex(stripeCanvas('#f1f1ef','#a9adb3',22),1,3), roughness:.95}),
+  koala:    std({map:tex(koalaCanvas(),1,1.7), roughness:.9}),
+  koalaPillow:std({map:tex(koalaCanvas(),1,0.5), roughness:.9}),
+  cushion:  std({map:tex(stripeCanvas('#e6dcae','#7d4a5e',6),1,1), roughness:.9}),
+  bedTimber:std({color:new THREE.Color(0x7a3f22).convertSRGBToLinear(), roughness:.5}),
+  curtain:  std({color:new THREE.Color(0xa79c98).convertSRGBToLinear(), roughness:.95}),
   // owner's furniture (Furnature folder). These colours are sampled from the photos, so
   // they are converted from sRGB: the renderer outputs sRGB but reads a plain `color` as
   // linear, which would otherwise wash them out (the room lights are not the cause).
@@ -614,6 +670,7 @@ function floorPatch(x0,z0,x1,z1,kind,y){
   if(kind === 'tile')      mat = repeatMat(M.tile, w/0.9, d/0.9);
   else if(kind === 'carpet')   mat = repeatMat(M.carpet, w/1.2, d/1.2);
   else if(kind === 'carpetD')  mat = repeatMat(M.carpetD, w/1.2, d/1.2);
+  else if(kind === 'carpetC')  mat = repeatMat(M.carpetC, w/1.2, d/1.2);
   else if(kind === 'concrete') mat = repeatMat(M.concrete, w/1.6, d/1.6);
   else if(kind === 'grass')    mat = repeatMat(M.grass, w/2.2, d/2.2);
   var m = new THREE.Mesh(new THREE.PlaneGeometry(S(w),S(d)), mat);
@@ -695,7 +752,16 @@ function featureWall(axis,pos,a0,a1,off,mat){
 featureWall('x', 10.86, 10.70, 14.20, 0.07);   // main bedroom, behind the bed
 featureWall('z', 5.75, 9.60, 13.10, 0.14);     // media room, behind the TV
 featureWall('z', 3.28, 2.95, 7.20, 0.14, M.paleBlue);   // dining wall, sideboard and display cabinets (photo 06)
-// (bedroom 4 accent removed — the bedroom photos show every wall green)
+// Kids' rooms, all four walls (owner's photos, Dec 2026): bedroom 4 blue, bedroom 2 pink.
+// Each panel runs between the room's inner wall faces; offsets clear the wall half-thickness.
+featureWall('x', 0.06, 12.31, 15.97,  0.14, M.bunkBlue);   // bedroom 4 north (window)
+featureWall('x', 3.80, 12.31, 15.97, -0.07, M.bunkBlue);   // bedroom 4 south (door)
+featureWall('z', 12.25, 0.18, 3.74,   0.07, M.bunkBlue);   // bedroom 4 west
+featureWall('z', 16.09, 0.18, 3.74,  -0.14, M.bunkBlue);   // bedroom 4 east
+featureWall('x', 7.92, 12.31, 15.97,  0.07, M.pink);       // bedroom 2 north (door)
+featureWall('x', 10.86, 12.31, 15.97,-0.07, M.pink);       // bedroom 2 south
+featureWall('z', 12.25, 7.98, 10.80,  0.07, M.pink);       // bedroom 2 west
+featureWall('z', 16.09, 7.98, 10.80, -0.14, M.pink);       // bedroom 2 east (window)
 
 /* ============================================================
    4. FITTINGS AND FURNITURE
@@ -818,8 +884,10 @@ featureWall('z', 3.28, 2.95, 7.20, 0.14, M.paleBlue);   // dining wall, sideboar
 })();
 
 /* --- bedrooms --- */
-function bed(cx, cz, rot, wide){
+function bed(cx, cz, rot, wide, opts){
   // king / queen, or 'single' — a standard 920 × 1880 mattress on a 980 × 1950 base
+  // opts (all optional): base, doona, pillow, cushion materials; bedhead:false to leave it off
+  var o = opts || {};
   var single = wide === 'single';
   var w = single ? 0.98 : (wide ? 1.85 : 1.55), l = single ? 1.95 : 2.05;
   var g = new THREE.Group();
@@ -827,10 +895,12 @@ function bed(cx, cz, rot, wide){
     var m = new THREE.Mesh(new THREE.BoxGeometry(w2,h2,d2), mat);
     m.position.set(x, y+h2/2, z); g.add(m); return m;
   }
-  add(w, 0.30, l, M.dark, 0, 0.06, 0);                 // base
+  add(w, 0.30, l, o.base || M.dark, 0, 0.06, 0);      // base
   add(w-0.06, 0.22, l-0.10, M.linen, 0, 0.36, 0.03);   // mattress + doona
-  add(w-0.10, 0.16, 0.52, M.white, 0, 0.56, -l/2+0.34);// pillows
-  add(w+0.10, 0.55, 0.08, M.timberL, 0, 0.20, -l/2-0.02); // bedhead
+  if(o.doona) add(w+0.10, 0.30, l-0.34, o.doona, 0, 0.30, 0.21);   // doona draped over the sides
+  add(w-0.10, 0.16, 0.52, o.pillow || M.white, 0, 0.56, -l/2+0.34);// pillows
+  if(o.cushion) add(0.42, 0.30, 0.10, o.cushion, 0.10, 0.62, -l/2+0.62).rotation.x = -0.35;
+  if(o.bedhead !== false) add(w+0.10, 0.55, 0.08, M.timberL, 0, 0.20, -l/2-0.02); // bedhead
   g.position.set(S(cx), 0, S(cz)); g.rotation.y = rot || 0;
   world.add(g);
   var turned = Math.abs(Math.sin(rot || 0)) > 0.5;   // laid across the room
@@ -843,16 +913,104 @@ function robe(x0,z0,x1,z1,axis){
   // sliding-door split line
   if(axis==='x') addBox((x1-x0)*0.02,H-0.3,0.02,M.dark,(x0+x1)/2,0.1,z1-0.01);
 }
+// White triple bunk: double bunk below, single above set against the wall, trundle drawer,
+// X-lattice end frames with arched tops, slotted guard rail, angled ladder, back shelf.
+// Local frame (real metres): +x is the wall side, -x the open front, -z the ladder end.
+function bunkBed(cx, cz, rot){
+  var W = 1.45, L = 2.04, TW = 1.05, tx = W/2 - TW/2;   // tx: centre of the upper section
+  var fx = W/2 - TW;                                      // front edge of the top bunk
+  var g = new THREE.Group(), Wt = M.bunkWhite;
+  function add(w,h,d,mat,x,y,z){
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+    m.position.set(x, y+h/2, z); g.add(m); return m;
+  }
+  function bar(x0,y0,x1,y1,thick,depth,z,mat){          // a straight piece between two points
+    var dx = x1-x0, dy = y1-y0, len = Math.sqrt(dx*dx+dy*dy);
+    var m = new THREE.Mesh(new THREE.BoxGeometry(len, thick, depth), mat || Wt);
+    m.position.set((x0+x1)/2, (y0+y1)/2, z); m.rotation.z = Math.atan2(dy, dx); g.add(m);
+  }
+  [-1, 1].forEach(function(e){
+    var z = e*(L/2 - 0.035);
+    add(0.07, 0.98, 0.07, Wt, -W/2+0.035, 0, z);          // front post, lower bunk
+    add(0.07, 2.08, 0.07, Wt,  W/2-0.035, 0, z);          // back post, full height
+    add(0.07, 1.10, 0.07, Wt,  fx+0.035, 0.98, z);        // front post, top bunk
+    add(W-0.14, 0.52, 0.03, Wt, 0, 0.06, z);              // lower grooved panel
+    for(var k=1;k<6;k++) add(0.012, 0.44, 0.035, M.bunkGroove, -W/2+0.07+k*(W-0.14)/6, 0.10, z);
+    add(W-0.14, 0.05, 0.035, Wt, 0, 0.58, z);             // lattice band rails
+    add(W-0.14, 0.05, 0.035, Wt, 0, 0.93, z);
+    var bays = 3, bw = (W-0.14)/bays;
+    for(var b=0;b<bays;b++){
+      var x0 = -W/2+0.07 + b*bw, x1 = x0 + bw;
+      bar(x0, 0.63, x1, 0.93, 0.04, 0.03, z);
+      bar(x0, 0.93, x1, 0.63, 0.04, 0.03, z);
+    }
+    add(TW-0.14, 1.02, 0.03, Wt, tx, 0.98, z);            // upper grooved panel
+    for(var k2=1;k2<5;k2++) add(0.012, 0.90, 0.035, M.bunkGroove, fx+0.07+k2*(TW-0.14)/5, 1.04, z);
+    var r = TW/2 - 0.02;                                   // arched top
+    var arch = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 28, 1, false, Math.PI/2, Math.PI), Wt);
+    arch.rotation.x = Math.PI/2; arch.scale.z = 0.14/r; arch.position.set(tx, 2.00, z); g.add(arch);
+  });
+  // lower bunk
+  add(W-0.14, 0.10, L-0.10, Wt, 0, 0.24, 0);              // deck
+  add(0.03, 0.20, L-0.30, Wt, -W/2+0.05, 0.03, 0);        // trundle drawer front
+  add(0.031, 0.015, L-0.40, M.bunkGroove, -W/2+0.05, 0.20, 0);
+  add(W-0.16, 0.20, L-0.14, M.linen, 0, 0.34, 0);         // mattress
+  add(W-0.10, 0.08, L-0.55, M.doonaBlue, 0, 0.52, 0.20);  // doona
+  [-0.32, 0.32].forEach(function(px){ add(0.55, 0.12, 0.38, M.stripeBlue, px, 0.54, -L/2+0.30); });
+  add(0.03, 0.76, L-0.14, Wt, W/2-0.03, 0.54, 0);         // back board under the top bunk
+  add(0.22, 0.025, 1.30, Wt, W/2-0.15, 0.88, 0.20);       // shelf
+  [0.08, 0.48].forEach(function(dz){ add(0.20, 0.36, 0.02, Wt, W/2-0.15, 0.905, dz); });
+  add(0.20, 0.02, 0.40, Wt, W/2-0.15, 1.245, 0.28);
+  add(0.20, 0.02, 0.40, Wt, W/2-0.15, 1.08, 0.28);
+  // top bunk
+  add(TW-0.04, 0.06, L-0.10, Wt, tx, 1.30, 0);            // deck
+  add(0.03, 0.26, L-0.10, Wt, fx+0.015, 1.28, 0);         // front side board
+  add(0.03, 0.62, L-0.10, Wt, W/2-0.015, 1.28, 0);        // back guard, against the wall
+  add(TW-0.10, 0.16, L-0.14, M.linen, tx, 1.36, 0);       // mattress
+  add(TW-0.08, 0.06, L-0.55, M.stripeGrey, tx, 1.50, 0.20);
+  add(TW-0.30, 0.12, 0.36, M.stripeGrey, tx, 1.52, -L/2+0.30);
+  var gz0 = -L/2 + 0.58, gz1 = L/2 - 0.07, glen = gz1 - gz0, gzc = (gz0+gz1)/2;
+  add(0.03, 0.08, glen, Wt, fx+0.015, 1.54, gzc);         // front guard rail, slotted
+  add(0.03, 0.14, glen, Wt, fx+0.015, 1.76, gzc);
+  for(var s=0;s<=4;s++) add(0.03, 0.14, 0.07, Wt, fx+0.015, 1.62, gz0 + 0.035 + s*(glen-0.07)/4);
+  // ladder from the top bunk front down to the floor in front of the lower bunk
+  var lt = [fx-0.01, 1.90], lf = [-W/2-0.30, 0.0];
+  [-L/2+0.12, -L/2+0.52].forEach(function(z){ bar(lf[0], lf[1], lt[0], lt[1], 0.09, 0.045, z); });
+  [0.2, 0.4, 0.6, 0.8].forEach(function(t){
+    add(0.10, 0.03, 0.40, Wt, lf[0]+t*(lt[0]-lf[0]), lf[1]+t*(lt[1]-lf[1]), -L/2+0.32);
+  });
+  g.position.set(S(cx), 0, S(cz)); g.rotation.y = rot || 0; world.add(g);
+  var c = Math.cos(rot||0), sn = Math.sin(rot||0);
+  function box(x0,z0,x1,z1){                               // local rectangle -> world collider
+    var xs = [], zs = [];
+    [[x0,z0],[x1,z0],[x0,z1],[x1,z1]].forEach(function(p){
+      xs.push(S(cx) + p[0]*c + p[1]*sn); zs.push(S(cz) - p[0]*sn + p[1]*c);
+    });
+    collideWorld(Math.min.apply(0,xs), Math.min.apply(0,zs), Math.max.apply(0,xs), Math.max.apply(0,zs));
+  }
+  box(-W/2-0.02, -L/2-0.02, W/2+0.02, L/2+0.02);
+  box(-W/2-0.34, -L/2+0.08, -W/2, -L/2+0.56);             // ladder foot
+}
 
 // Bedroom 3 — single bed, head on the east wall, window north, robe on the west
 bed(11.18, 1.90, -Math.PI/2, 'single'); bedside(11.85, 1.18); bedside(11.85, 2.62);
 robe(8.42, 0.95, 8.98, 2.71);
-// Bedroom 4 — single bed, head on the east wall, robe by the door
-bed(14.98, 1.95, -Math.PI/2, 'single'); bedside(15.62, 1.23); bedside(15.62, 2.67);
+// Bedroom 4 — white triple bunk (double under a single, trundle below), long side on the
+// east wall, foot in the south-east corner, ladder at the north end (owner's photo)
+bunkBed(15.29, 2.79, 0);
 robe(12.35, 0.21, 13.00, 2.10);
-// Bedroom 2 — single bed, bedhead hard against the north wall, window east. Set west and
-// pushed north so a path runs round the foot of the bed to the chest in the south-east corner.
-bed(14.55, 8.93, 0, 'single'); bedside(13.83, 8.25);
+// Bedroom 2 — single bed, head against the south wall, about 0.4 m in from the east (window)
+// wall, foot towards the door (owner's photo, Dec 2026).
+// Koala doona, timber base, no bedhead, striped cushion (owner's photo)
+bed(15.10, 9.87, Math.PI, 'single', {base:M.bedTimber, doona:M.koala, pillow:M.koalaPillow, cushion:M.cushion, bedhead:false});
+// taupe curtains either side of the east window, on a dark rod
+(function curtains(){
+  addBox(0.025, 0.025, 2.30, M.dark, 15.91, 2.32, 9.25);
+  [[8.26,8.62],[10.02,10.36]].forEach(function(st){
+    var n = 5, pw = (st[1]-st[0])/n;
+    for(var i=0;i<n;i++) addBox(0.03, 2.26, pw, M.curtain, 15.90 - (i%2)*0.025, 0.05, st[0] + pw*(i+0.5));
+  });
+})();
 robe(12.35, 9.55, 13.00, 10.80);
 // Main bedroom — bed against the blue feature wall
 bed(12.65, 12.05, 0, true); bedside(11.45, 11.15); bedside(13.85, 11.15);
@@ -891,9 +1049,9 @@ function chestOfDrawers(x, z, rot, W, D, Hc, frame, drawer, knob){
   var turned = Math.abs(Math.sin(rot)) > 0.5, ax = (turned ? D : W)/2, az = (turned ? W : D)/2;
   collideWorld(S(x)-ax, S(z)-az, S(x)+ax, S(z)+az);
 }
-// both against a south wall facing into the room, clear of the doors, robes, windows and beds
-chestOfDrawers(15.50, 10.59, Math.PI, 0.96, 0.45, 1.10, M.chestMint, M.chestTeal, M.knobFloral);  // bedroom 2: teal, south-east corner
-chestOfDrawers(13.85, 3.53, Math.PI, 1.24, 0.45, 1.10, M.chestGreen, M.chestWhite, M.brass);      // bedroom 4: green and white
+// against a wall facing into the room, clear of the doors, robes, windows and beds
+chestOfDrawers(15.30, 8.20, 0, 0.96, 0.45, 1.10, M.chestMint, M.chestTeal, M.knobFloral);  // bedroom 2: teal, north wall by the window, facing south
+chestOfDrawers(15.72, 1.23, -Math.PI/2, 1.24, 0.45, 1.10, M.chestGreen, M.chestWhite, M.brass); // bedroom 4: green and white, east wall past the bunk's ladder end, facing west
 
 /* --- wet areas --- */
 // Wall tiling for the wet areas; doors and windows are cut out automatically.
